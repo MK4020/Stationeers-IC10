@@ -1,0 +1,102 @@
+define Stacker HASH("StructureStacker")
+define NumPad HASH("ModularDeviceNumpad")
+define Switch HASH("ModularDeviceSwitch")
+define Button HASH("ModularDeviceSquareButton")
+
+alias Printer d0
+alias PrinterStacker d1
+
+alias Run r0 #Run button state
+alias Stack r1 #State of Stacker or Quanity Switch
+alias Abort r2 #shutdown Button State
+alias Recipe r3
+alias Amount r4
+alias StartButtonName r5 #start button HASH
+alias StackSwitchName r5 #Stack switch HASH
+alias NumPadName r6 #Numpad HASH
+alias StackerName r7 #Stacker HASH
+alias StackQuant r8 #Stacker Maximum Quantity
+alias Printed r9 #Export/import Count
+alias AbortButtonName r10 #Shutdown button HASH
+
+move StartButtonName HASH("L Run")
+move StackSwitchName HASH("L Stack")
+move NumPadName HASH("L NumPad")
+move StackerName HASH("L Stacker")
+move AbortButtonName HASH("L Shutdown")
+
+idle: #loop
+yield
+lbn Abort Button AbortButtonName Activate Average
+bgt Abort 0 Clearing
+lbn Run Button StartButtonName Activate Average #waits start button to be pressed
+bne Run 1 idle
+
+Running:
+lbn Stack Switch StackSwitchName Setting Average #waits stack switch to be pressed
+beqz Stack SetAmount
+
+MaxStack:
+move Amount 1 #prints 1 item to get max stack size
+sbn Stacker StackerName Setting 500
+j Send
+SetAmount:
+lbn Amount NumPad NumPadName Setting Average
+sbn Stacker StackerName Setting Amount
+
+Send:
+sbn Stacker StackerName ClearMemory 1 #Sets Export Count to 0
+move Printed 0
+l Recipe Printer RecipeHash # Item on Screen
+put Printer 0 3 # Waits for Materials
+sll Recipe Recipe 16
+sll Amount Amount 8
+or Recipe Recipe Amount
+or Recipe Recipe 2 #creates the command to send to printer
+put Printer 1 Recipe #sends command to the printer
+bgtz Stack LoadStack #Sends corrected print command to printer if stack is active
+Import: #loop
+yield
+lbn Abort Button AbortButtonName Activate Average
+bgt Abort 0 Clearing
+lbn Printed Stacker StackerName ImportCount Average
+bge Printed Amount Clearing
+j Import
+
+LoadStack: #loop
+yield
+lbn Abort Button AbortButtonName Activate Average
+bgt Abort 0 Clearing
+ls StackQuant PrinterStacker 2 MaxQuantity
+s db Setting StackQuant #loads the max stack quantity from the stacker
+beqz StackQuant LoadStack # Waits for Stacker to have item
+
+SendFullStack:
+move Amount StackQuant
+sub Amount Amount 1 #subs 1 item to make because 1 has already been made
+clr Printer 
+sbn Stacker StackerName Setting StackQuant # sets stacker to max size
+move Recipe 0 # Resets recipe to 0 to clear for new command
+put Printer 0 3 # Waits for Materials
+sll Recipe Recipe 16
+sll Amount Amount 8
+or Recipe Recipe Amount
+or Recipe Recipe 2 #creates the command to send to printer
+put Printer 1 Recipe #sends command to the printer
+
+Eject: #loop
+yield
+lbn Abort Button AbortButtonName Activate Average
+bgt Abort 0 Clearing
+lbn Printed Stacker StackerName ImportCount Average #pulls number of printed stacker
+beqz Printed Eject # keeps checking till 1 item is printed
+
+Clearing:
+s Printer Activate 0 #Shuts off printer
+sbn Stacker StackerName Activate 1 #Ejects all items from stacker
+clr Printer #Resets printer comands
+put Printer 0 8 # Ejects ingots
+yield
+sbn Stacker StackerName Activate 0
+s Printer Open 0
+j idle
