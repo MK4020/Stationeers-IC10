@@ -1,0 +1,124 @@
+define RMask $FFFFFFFF0000
+define QMask $FF00
+define ItemMask $FFFFFFFF
+define Stacker HASH("StructureStacker")
+define IronR 3628224418
+define CopperR 3122888387
+define GoldR 3885740655
+define SteelR 1331613335
+define SilverR 687283565
+define LeadR 2292436725
+define ElectrumR 478264742
+define InvarR 3668513537
+define ConstantanR 1731241392
+define SolderR 3088424915
+define SiliconR 3099074125
+define WaspaloyR 1787814293
+define StelliteR 3794422496
+define IconelR 3708895117
+define HastelloyR 2019732679
+define AstroloyR 2801811509
+define CobaltR 1702246124
+alias Printer d0
+alias Button d4
+alias Push r1
+alias MissingReagent r3
+alias reagent r4
+alias quanity r5
+alias Register r2
+alias VendingIngot r6
+sb Stacker Mode 1 #Sets to single output mode
+
+Wait: # waits for activate button to be pressed
+yield
+l Push Button Activate
+beqz Push Wait #Checks if button is pressed, if not loops back to wait
+move Register 54 #Sets Register to first missing reagent start
+Start:
+get MissingReagent Printer Register #pulls in the missing reagent based on register
+and reagent MissingReagent RMask # Applies Reagent mask to get the reagent ID
+srl reagent reagent 16 # Shifits bits to get the reagent ID in the right place
+and quanity MissingReagent QMask # Applies quanity mask to get the quanity
+srl quanity quanity 8 # Shifits bits to get the quanity in the right place
+s d1 Setting MissingReagent 
+s d2 Setting reagent
+s d3 Setting quanity
+
+bne reagent IronR Copper #Checks if the reagent is Iron, if not jumps to Copper
+move VendingIngot HASH("Iron Out") #sets stacker Hash to Iron Out
+j StackOut
+Copper:
+bne reagent CopperR Gold
+move VendingIngot HASH("Copper Out")
+j StackOut
+Gold:
+bne reagent GoldR Silicon
+move VendingIngot HASH("Gold Out")
+j StackOut
+Silicon:
+bne reagent SiliconR Steel
+move VendingIngot HASH("Silicon Out")
+j StackOut
+Steel:
+bne reagent SteelR Solder
+move VendingIngot HASH("Solder Out")
+j StackOut
+Solder:
+bne reagent SolderR Electrum
+move VendingIngot HASH("Solder Out")
+j StackOut
+Electrum:
+bne reagent ElectrumR Constantan
+move VendingIngot HASH("Electrum Out")
+j StackOut
+Constantan:
+bne reagent ConstantanR Invar
+move VendingIngot HASH("Constantan Out")
+j StackOut
+Invar:
+bne reagent InvarR Silver
+move VendingIngot HASH("Invar Out")
+j StackOut
+Silver:
+bne reagent SilverR Waspaloy
+move VendingIngot HASH("Silver Out")
+j StackOut
+Waspaloy:
+bne reagent WaspaloyR Stellite
+move VendingIngot HASH("Waspaloy Out")
+j StackOut
+Stellite:
+bne reagent StelliteR Iconel
+move VendingIngot HASH("Stellite Out")
+j StackOut
+Iconel:
+bne reagent IconelR Hastelloy
+move VendingIngot HASH("Iconel Out")
+j StackOut
+Hastelloy:
+bne reagent HastelloyR Cobalt
+move VendingIngot HASH("Hastelloy Out")
+j StackOut
+Cobalt:
+bne reagent CobaltR Astroloy
+move VendingIngot HASH("Cobalt Out")
+j StackOut
+Astroloy:
+bne reagent AstroloyR Lead
+move VendingIngot HASH("Astroloy Out")
+j StackOut
+Lead:
+bne reagent LeadR Step
+move VendingIngot HASH("Lead Out")
+j StackOut
+StackOut:
+s  StackName Setting quanity #Sets stacker quanity
+sbn Stacker StackName Output 1 #Causes stacker to output
+move reagent 0 #Resets reagent to 0
+move quanity 0 #Resets quanity to 0
+Step:
+add Register Register 1
+beq Register 62 Wait
+yield
+j Wait
+

@@ -1,0 +1,9 @@
+alias display d0
+alias charge r1
+s display Mode 1
+start:
+lb charge -1388288459 Ratio Average
+s display Setting charge
+
+yield
+j start

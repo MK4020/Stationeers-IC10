@@ -1,0 +1,35 @@
+alias bin1 d0
+alias bin2 d1
+alias bin3 d2
+alias bin4 d3
+alias bin1full r0
+alias bin2full r1
+alias bin3full r2
+alias bin4full r3
+
+main:
+
+ls bin1full bin1 0 Occupied
+ls bin2full bin2 0 Occupied
+ls bin3full bin3 0 Occupied
+ls bin4full bin4 0 Occupied
+
+beq bin1full 0 pass1
+s bin1 Open 0
+
+pass1:
+beq bin2full 0 pass2
+s bin2 Open 0
+
+pass2:
+beq bin3full 0 pass3
+s bin3 Open 0
+
+pass3:
+beq bin4full 0 cycle
+s bin4 Open 0
+
+
+cycle:
+yield
+j main

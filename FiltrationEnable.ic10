@@ -1,0 +1,19 @@
+alias Filter d0
+alias tankAnalyzer d1
+alias tankPressure r0
+
+start:
+l tankPressure tankAnalyzer Pressure
+ble tankPressure 6000 Fill
+
+Full:
+s Filter On 0
+j Sleep
+
+Fill:
+s Filter On 1
+j Sleep
+
+Sleep:
+yield
+j start

@@ -1,0 +1,16 @@
+# ignore r0
+alias DaySens d0
+alias Clock r0
+
+Start:
+l Clock DaySens Activate
+beqz Clock Night
+sb HASH("StructurePoweredVent") On 1
+j Sleep
+
+Night:
+sb HASH("StructurePoweredVent") On 0
+
+Sleep:
+yield
+j Start

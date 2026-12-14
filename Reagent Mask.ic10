@@ -1,0 +1,64 @@
+define RMask $FFFFFFFF0000
+define QMask $FF00
+define ItemMask $FFFFFFFF
+
+define Stacker HASH("StructureStacker")
+
+define IronR 3628224418
+define CopperR 3122888387
+define GoldR 3885740655
+define SteelR 1331613335
+define SilverR 687283565
+define NickelR 556601662
+define LeadR 2292436725
+define ElectrumR 478264742
+define InvarR 3668513537
+define ConstantanR 1731241392
+define SolderR 3088424915
+define SiliconR 3099074125
+define WaspaloyR 1787814293
+define StelliteR 3794422496
+define IconelR 3708895117
+define HastelloyR 2019732679
+define AstroloyR 2801811509
+define CobaltR 1702246124
+
+alias Printer d0
+alias Button d4
+alias Push r1
+alias MisisngReagent r3
+alias reagent r4
+alias quanity r5
+alias Register r2
+sb Stacker Mode 1
+Wait:
+yield
+l Push Button Activate
+beqz Push Wait
+move Register 54
+Start:
+get MisisngReagent Printer Register
+and reagent MisisngReagent RMask
+srl reagent reagent 16
+
+and quanity MisisngReagent QMask
+srl quanity quanity 8
+
+s d1 Setting MisisngReagent 
+s d2 Setting reagent
+s d3 Setting quanity
+
+beq reagent IronR Iron
+beq reagent CopperR Copper
+
+
+Step:
+add Register Register 1
+beq Register 62 Wait
+yield
+j Wait
+
+Iron:
+sbn Stacker HASH("Iron Out") Setting quanity
+sbn Stacker HASH("Iron Out") Output 1
+j Step

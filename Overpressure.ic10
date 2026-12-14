@@ -1,0 +1,15 @@
+alias pressure r0
+alias gassen d0
+alias Vent d1
+start:
+l pressure gassen Pressure
+ble pressure 500 Safe
+Notsafe:
+s Vent On 1
+yield
+l pressure gassen Pressure
+bge pressure 100 Notsafe
+Safe:
+s Vent On 0
+yield
+j start

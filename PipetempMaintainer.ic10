@@ -1,0 +1,38 @@
+alias Pipeanalyzer1 d0
+alias Pipeanalyzer2 d1
+alias TempTank r0
+alias Tempjug r1
+alias PresTank r2
+alias PresJug r3
+alias Heat1 d2
+alias Heat2 d3
+
+Main:
+l TempTank Pipeanalyzer1 Temperature
+l Tempjug Pipeanalyzer2 Temperature
+l PresTank Pipeanalyzer1 Pressure
+l PresJug Pipeanalyzer2 Pressure
+
+beqz PresTank Tankoff
+ble TempTank 473 heat1
+Tankoff:
+s Heat1 On 0
+j Jug
+heat1:
+bge TempTank 463 Tankoff
+s Heat1 On 1
+
+Jug:
+beqz PresJug Jugoff
+ble Tempjug 473 heat2
+Jugoff:
+s Heat2 On 0   
+j nap
+heat2:
+bge Tempjug 463 Jugoff
+s Heat2 On 1
+
+nap:
+yield
+j Main
+

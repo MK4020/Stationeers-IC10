@@ -1,0 +1,14 @@
+define Chute -850484480
+lbn r0 Chute1 HASH("Chute 1") Open
+sb Chute HASH("Chute 2") Open r1
+sb Chute HASH("Chute 3") Open r3
+begin:
+l open Chute Open
+ls Loaded Chute 0 Occupied 
+
+bne open Loaded Not
+sb HASH("StructureChuteBin") Open 0
+
+Not:
+yield
+j begin

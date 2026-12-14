@@ -1,0 +1,32 @@
+alias PipeMeterAll d0
+alias Fill r1
+alias SetFill r0
+move SetFill 500
+alias PipeMeterN d2
+alias MixerCO2O2 d1
+alias FillN r2
+alias MixerALL d3
+
+Start:
+l FillN PipeMeterN Pressure
+l Fill PipeMeterAll Pressure
+ble FillN SetFill Test
+s MixerCO2O2 On 0
+ble Fill SetFill ON2
+Test:
+l Fill PipeMeterAll Pressure
+ble Fill SetFill ON
+sb HASH("StructureGasMixer") On 0
+j Sleep
+
+ON:
+sb HASH("StructureGasMixer") On 1
+j Sleep
+
+ON2:
+s MixerALL On 1
+j Sleep
+
+Sleep:
+yield
+j Start

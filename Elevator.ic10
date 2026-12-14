@@ -1,0 +1,2 @@
+sb HASH("StructureElevatorLevelFront") ElevatorSpeed 20
+sb HASH("StructureElevatorShaft") ElevatorSpeed 20

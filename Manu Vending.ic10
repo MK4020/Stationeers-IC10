@@ -88,7 +88,7 @@ Eject: #loop
 yield
 lbn Abort Button AbortButtonName Activate Average
 bgt Abort 0 Clearing
-lbn Printed Stacker StackerName ImportCount Average #pulls number of printed stacker
+lbn Printed Stacker StackerName ImportCount Average #pulls current number of printed items from stacker
 beqz Printed Eject # keeps checking till 1 item is printed
 
 Clearing:

@@ -1,0 +1,34 @@
+alias Dial r0
+alias DeviceDial d0
+alias Push r1
+alias Button d1
+alias Printer d2
+alias Recipe r2
+alias Shutdown d3
+alias Abort r3
+
+Wait:
+yield
+l Abort Shutdown Activate
+beq Abort 1 Stop
+l Push Button Activate
+beqz Push Wait
+Active:
+s db Setting 0
+l Dial DeviceDial Setting # quanity
+l Recipe Printer RecipeHash # Item on Screen
+put Printer 0 3
+sll Recipe Recipe 16
+sll Dial Dial 8
+or Recipe Recipe Dial
+or Recipe Recipe 2
+put Printer 1 Recipe
+Sleep:
+yield
+j Wait
+
+Stop:
+s Printer Activate 0
+clr Printer
+s db Setting 1
+j Sleep

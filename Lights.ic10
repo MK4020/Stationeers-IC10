@@ -1,0 +1,18 @@
+alias People r0
+alias Sensor d0
+
+Main:
+l People Sensor Activate
+beqz People off
+sb HASH("StructureLightLongAngled") On 1
+sb HASH("StructureLightLong") On 1
+sleep 5
+j Sleep
+
+off:
+sb HASH("StructureLightLongAngled") On 0
+sb HASH("StructureLightLong") On 0
+
+Sleep:
+yield
+j Main
