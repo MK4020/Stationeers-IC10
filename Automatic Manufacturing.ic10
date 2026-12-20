@@ -97,7 +97,8 @@ yield
 l PrinterExp Printer ExportCount
 l StackerImp PrinterStacker ImportCount
 bne StackerImp PrinterExp EjectingStacker
-ClearingLoop:
+ClearingLoop: #loop
+yield
 s PrinterStacker Activate 1
 l StackerImp PrinterStacker ImportCount
 l StackerExp PrinterStacker ExportCount
