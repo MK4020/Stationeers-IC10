@@ -1,0 +1,19 @@
+define LED HASH("ModularDeviceLightSmall")
+
+alias Printer d0
+alias StartButton d1
+
+alias Start r0
+alias MissingReagent r0 #the number containing ReagentHASH And Qantity
+alias ReagentPosition r1 #
+move ReagentPosition 55
+alias ReagentHash r2
+alias IngotHash r3
+
+start:
+yield
+get MissingReagent Printer ReagentPosition
+sra ReagentHash MissingReagent 16
+rmap IngotHash Printer ReagentHash
+s db Setting IngotHash
+j start

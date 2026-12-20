@@ -45,6 +45,7 @@ Quant: #Print Set amount
 sbn LED HASH("L Light") Color 0
 l Amount NumberPad Setting
 s PrinterStacker Setting Amount # Sets Stacker to Amount to print
+move MaxStack Amount
 
 Print: #Print Command Based On Recipe and Amount
 move Printed 0
@@ -75,7 +76,7 @@ yield
 l Abort AbortButton Setting
 bnez Abort Clear
 l Printed PrinterStacker ImportCount 
-bne Printed Amount PrintQuant #keep looping till printing is all complete
+bne Printed MaxStack PrintQuant #keep looping till printing is all complete
 
 Clear:
 sbn LED HASH("L Light") Color  4
