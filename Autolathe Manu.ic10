@@ -12,41 +12,38 @@ alias Stack r1 #State of Stacker or Quanity Switch
 alias Abort r2 #shutdown Button State
 alias Recipe r3
 alias Amount r4
-alias StartButtonName r5 #start button HASH
-alias StackSwitchName r6 #Stack switch HASH
-alias NumPadName r7 #Numpad HASH
-alias StackerName r8 #Stacker HASH
 alias StackQuant r9 #Stacker Maximum Quantity
 alias Printed r10 #Export/import Count
-alias AbortButtonName r11 #Shutdown button HASH
+alias PrintAmount r12
 
-move StartButtonName HASH("L Run")
-move StackSwitchName HASH("L Stack")
-move NumPadName HASH("L NumPad")
-move StackerName HASH("L Stacker")
-move AbortButtonName HASH("L Shutdown")
+define StartButtonName HASH("L Run")
+define StackSwitchName HASH("L Stack")
+define NumPadName HASH("L NumPad")
+define StackerName HASH("L Stacker")
+define AbortButtonName HASH("L Shutdown")
 
 idle: #loop
 yield
-lbn Abort Button HASH("L Shutdown") Activate Average
+lbn Abort Button AbortButtonName Activate Sum
 beq Abort 1 Clearing
-lbn Run Button HASH("L Run") Activate Average #waits start button to be pressed
+lbn Run Button StartButtonName Activate Sum #waits start button to be pressed
 beq Run 1 Running
 j idle
 
 Running:
-sbn Stacker HASH("L Stacker") ClearMemory 1 #Sets Export Count to 0
-lbn Stack Switch HASH("L Stack") Setting Average #waits stack switch to be pressed
+sbn Stacker StackerName ClearMemory 1 #Sets Export Count to 0
+lbn Stack Switch StackSwitchName Setting Sum #waits stack switch to be pressed
 beqz Stack SetAmount
 
 MaxStack:
 move Amount 1 #prints 1 item to get max stack size
-sbn Stacker HASH("L Stacker") Setting 500
+sbn Stacker StackerName Setting 500
 j Send
-SetAmount:
-lbn Amount NumPad HASH("L NumPad") Setting Average
-sbn Stacker HASH("L Stacker") Setting Amount
 
+SetAmount:
+lbn Amount NumPad NumPadName Setting Sum
+sbn Stacker StackerName Setting Amount
+move PrintAmount Amount
 Send:
 move Printed 0
 l Recipe Printer RecipeHash # Item on Screen
@@ -60,25 +57,25 @@ bgtz Stack LoadStack #Sends corrected print command to printer if stack is activ
 
 Import: #loop
 yield
-lbn Abort Button HASH("L Shutdown") Activate Average
+lbn Abort Button AbortButtonName Activate Sum
 beq Abort 1 Clearing
-lbn Printed Stacker HASH("L Stacker") ImportCount Average
-bge Printed Amount Clearing
+lbn Printed Stacker StackerName ImportCount Sum
+bge Printed PrintAmount Clearing
 j Import
 
 LoadStack: #loop
 yield
-lbn Abort Button HASH("L Shutdown") Activate Average
+lbn Abort Button AbortButtonName Activate Sum
 beq Abort 1 Clearing
 ls StackQuant PrinterStacker 2 MaxQuantity
 s db Setting StackQuant #loads the max stack quantity from the stacker
-bgt StackQuant 0 LoadStack # Waits for Stacker to have item
+beq StackQuant 0 LoadStack # Waits for Stacker to have item
 
 SendFullStack:
 move Amount StackQuant
 sub Amount Amount 1 #subs 1 item to make because 1 has already been made
 clr Printer 
-sbn Stacker HASH("L Stacker") Setting StackQuant # sets stacker to max size
+sbn Stacker StackerName Setting StackQuant # sets stacker to max size
 move Recipe 0 # Resets recipe to 0 to clear for new command
 put Printer 0 3 # Waits for Materials
 sll Recipe Recipe 16
@@ -89,18 +86,22 @@ put Printer 1 Recipe #sends command to the printer
 
 Eject: #loop
 yield
-lbn Abort Button HASH("L Shutdown") Activate Average
+lbn Abort Button AbortButtonName Activate Sum
 beq Abort 1 Clearing
-lbn Printed Stacker HASH("L Stacker") ImportCount Average #pulls # printed items from stacker
+lbn Printed Stacker StackerName ImportCount Sum #pulls # printed items from stacker
 beqz Printed Eject # keeps checking till 1 item is printed
 
 Clearing:
-s Printer Activate 0 #Shuts off printer
-sbn Stacker HASH("L Stacker") Activate 1 #Ejects all items from stacker
-clr Printer #Resets printer comands
-sbn Stacker HASH("L Stacker") Setting 500
-put Printer 0 8 # Ejects ingots
 yield
-sbn Stacker HASH("L Stacker") Activate 0
+s Printer Activate 0 #Shuts off printer
+clr Printer #Resets printer comands
+sbn Stacker StackerName Setting 500
+put Printer 0 8 # Ejects ingots
+sbn Stacker StackerName ClearMemory 1
+Wait:
+ls StackQuant PrinterStacker 2 Quantity
+ble StackQuant 0 Wait
+sbn Stacker StackerName Activate 1 #Ejects all items from stacker
+sbn Stacker StackerName Activate 0
 s Printer Open 0
 j idle
